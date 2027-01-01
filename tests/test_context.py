@@ -53,3 +53,22 @@ def test_context_scan_obeys_file_and_byte_limits(tmp_path, monkeypatch):
 
     assert len(result["files"]) == 2
     assert set(result["files"]) == {"a.py", "b.py"}
+
+
+def test_redacts_dotted_environment_and_database_credentials(tmp_path):
+    source = tmp_path / "client.js"
+    source.write_text(
+        'const a = process.env.API_KEY = "process-secret-value";\n'
+        'config.service_role = "service-role-secret";\n'
+        'import.meta.env.DATABASE_URL = "postgres://user:password@host/db";\n',
+        encoding="utf-8",
+    )
+
+    result = context.build(tmp_path)["context"]
+
+    for secret in (
+        "process-secret-value",
+        "service-role-secret",
+        "postgres://user:password@host/db",
+    ):
+        assert secret not in result
