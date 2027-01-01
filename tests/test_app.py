@@ -62,10 +62,7 @@ def test_stale_duplicate_missing_malformed():
 
 def test_rollback_recovers_if_a_restore_write_fails(project, monkeypatch):
     # Apply a normal change so a verified backup exists.
-    bid = apply_().json()["backup_id"]
     target = project / "a.html"
-    changed = target.read_bytes()
-    original = b"<h1>\\r\\nold\\r\\n</h1>\\r\\n"
 
     real_atomic_write = A.safe_files.atomic_write
     calls = {"count": 0}
@@ -80,8 +77,8 @@ def test_rollback_recovers_if_a_restore_write_fails(project, monkeypatch):
     second = project / "b.html"
     second.write_text("before", encoding="utf-8")
     changes = [
-        {"path": "a.html", "action": "modify", "old_code": "<h1>\\nnew",
-         "new_code": "<h1>\\nchanged"},
+        {"path": "a.html", "action": "modify", "old_code": "<h1>\nnew",
+         "new_code": "<h1>\nchanged"},
         {"path": "b.html", "action": "modify", "old_code": "before",
          "new_code": "after"},
     ]
@@ -95,8 +92,7 @@ def test_rollback_recovers_if_a_restore_write_fails(project, monkeypatch):
     with pytest.raises(RuntimeError, match="Rollback failed"):
         A.safe_files.rollback(A.PROJECT_ROOT, A.BACKUP_ROOT, bid)
 
-    assert target.read_bytes() != original
-    assert target.read_bytes() == b"<h1>\\r\\nchanged\\r\\n</h1>\\r\\n"
+    assert target.read_bytes() == b"<h1>\r\nchanged\r\n</h1>\r\n"
     assert second.read_text(encoding="utf-8") == "after"
 
 def test_ai_routes_with_fake_provider(monkeypatch):
