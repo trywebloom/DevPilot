@@ -89,3 +89,114 @@ def test_terminal(project):
         time.sleep(0.1)
     assert s["exit_code"] == 1 and "failed" in s["output"]
     assert c.get("/api/project/backups").json() == []
+
+
+
+def test_project_analysis_reports_python_syntax_and_duplicate_files(project):
+    (project / "broken.py").write_text("def broken(:\n    pass\n")
+    (project / "copy.js").write_text("export const value = 1;\n")
+    (project / "same.js").write_text("export const value = 1;\n")
+    report = c.get("/api/project/analyze").json()
+    assert report["status"] == "analysis_complete"
+    assert report["files_scanned"] >= 3
+    assert any(item["type"] == "python_syntax_error" for item in report["findings"])
+    assert any(item["type"] == "duplicate_file_content" for item in report["findings"])
+    assert 0 <= report["health_score"] <= 100
+
+
+def test_project_analysis_does_not_execute_project_code(project):
+    marker = project / "should_not_exist.txt"
+    (project / "danger.py").write_text(
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('executed')\n"
+    )
+    response = c.get("/api/project/analyze")
+    assert response.status_code == 200
+    assert not marker.exists()
+
+
+
+def test_project_analysis_detects_python_dependencies_and_fastapi(project):
+    (project / "requirements.txt").write_text(
+        "fastapi>=0.115,<1\nuvicorn[standard]>=0.30\npython-dotenv>=1.0\n"
+    )
+    report = c.get("/api/project/analyze").json()
+    assert "FastAPI" in report["frameworks"]
+    assert {"fastapi", "uvicorn", "python-dotenv"}.issubset(
+        set(report["dependencies"])
+    )
+    assert report["dependency_count"] >= 3
+
+
+def test_project_analysis_combines_javascript_and_python_manifests(project):
+    (project / "requirements.txt").write_text("flask>=3\n")
+    (project / "package.json").write_text(json.dumps({
+        "dependencies": {"react": "^19.0.0"},
+        "devDependencies": {"vite": "^6.0.0"},
+    }))
+    report = c.get("/api/project/analyze").json()
+    assert {"Flask", "React", "Vite"}.issubset(set(report["frameworks"]))
+    assert {"flask", "react", "vite"}.issubset(set(report["dependencies"]))
+
+
+def test_project_analysis_maps_architecture_and_python_imports(project):
+    (project / "pkg").mkdir()
+    (project / "pkg" / "__init__.py").write_text("")
+    (project / "main.py").write_text("from pkg.missing import thing\n")
+    report = c.get("/api/project/analyze").json()
+    assert report["architecture"]["source_file_count"] >= 2
+    assert "main.py" in report["architecture"]["entrypoints"]
+    assert report["import_relationship_count"] >= 1
+    assert report["broken_import_count"] >= 1
+    assert any(
+        item["type"] == "unresolved_local_import"
+        and item["source"] == "main.py"
+        for item in report["findings"]
+    )
+
+
+def test_project_analysis_resolves_relative_javascript_imports(project):
+    (project / "src").mkdir()
+    (project / "src" / "main.ts").write_text(
+        'import { ok } from "./ok";\nimport { missing } from "./missing";\n'
+    )
+    (project / "src" / "ok.ts").write_text("export const ok = true;\n")
+    report = c.get("/api/project/analyze").json()
+    assert report["import_relationship_count"] >= 2
+    assert report["broken_import_count"] == 1
+    assert any(
+        item.get("specifier") == "./missing"
+        for item in report["findings"]
+    )
+
+
+def test_debug_analysis_identifies_python_missing_module():
+    output = (
+        'Traceback (most recent call last):\n'
+        '  File "/workspace/app.py", line 12, in <module>\n'
+        '    import missing_package\n'
+        'ModuleNotFoundError: No module named "missing_package"\n'
+    )
+    response = post("/api/debug/analyze", output=output, command="python app.py")
+    assert response.status_code == 200
+    report = response.json()
+    assert report["error_type"] == "missing_dependency_or_module"
+    assert report["severity"] == "high"
+    assert report["location"]["file"] == "/workspace/app.py"
+    assert report["location"]["line"] == 12
+    assert report["retryable"] is False
+
+
+def test_debug_analysis_redacts_secrets_and_suggests_test_checks():
+    output = "FAILED test_login.py::test_login - AssertionError: API_KEY=sk-12345678901234567890"
+    response = post("/api/debug/analyze", output=output, command="pytest -q")
+    assert response.status_code == 200
+    report = response.json()
+    assert report["error_type"] == "test_failure"
+    assert report["retryable"] is True
+    assert "sk-12345678901234567890" not in report["output_excerpt"]
+    assert "[REDACTED]" in report["output_excerpt"]
+
+
+def test_debug_analysis_rejects_empty_and_oversized_output():
+    assert post("/api/debug/analyze", output="  ").status_code == 400
+    assert post("/api/debug/analyze", output="x" * 12001).status_code == 413

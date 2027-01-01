@@ -24,6 +24,32 @@ async function refresh() {
   showDetail();
   $("backups").replaceChildren(...(await api("/api/project/backups")).map(b => new Option(b, b)));
 }
+on("analyze", async () => {
+  const r = await api("/api/project/analyze");
+  const a = r.architecture || {};
+  const findings = (r.findings || []).map(f =>
+    `[${String(f.severity || "info").toUpperCase()}] ${f.file || f.source || ""} ${f.line ? "line " + f.line : ""} — ${f.message || f.type}`
+  );
+  $("analysisSummary").textContent =
+    `Health score: ${r.health_score}/100 (heuristic) · ${r.files_scanned} files scanned · ${(r.frameworks || []).join(", ") || "Framework not detected"} · ${r.dependency_count} dependencies · ${r.broken_import_count || 0} unresolved local imports`;
+  $("analysisReport").textContent = [
+    "ENTRY POINTS",
+    ...((a.entrypoints || []).length ? a.entrypoints : ["None detected"]),
+    "",
+    "PROJECT DIRECTORIES",
+    ...((a.directories || []).length ? a.directories : ["Root only"]),
+    "",
+    "IMPORT RELATIONSHIPS",
+    String(r.import_relationship_count || 0),
+    "",
+    "FINDINGS",
+    ...(findings.length ? findings : ["No findings from the current checks."]),
+    "",
+    "LIMITATIONS",
+    ...(r.limitations || [])
+  ].join("\n");
+  $("analysisReport").hidden = false;
+});
 const current = () => commands.find(c => c.id === $("commands").value);
 function showDetail() {
   const c = current();
@@ -67,7 +93,7 @@ async function poll() {
   const s = await api(`/api/terminal/jobs/${job}`);
   const done = s.exit_code !== null;
   $("output").textContent = `$ ${s.command}\n${s.output}\n${done ? (s.timed_out ? "Timed out." : "Exit code " + s.exit_code) : "Running..."}`;
-  $("stop").disabled = done; $("fix").disabled = !s.output;
+  $("stop").disabled = done; $("fix").disabled = !s.output; $("diagnose").disabled = !s.output;
   if (!done) setTimeout(poll, 1000);
 }
 on("run", async () => {
@@ -78,6 +104,29 @@ on("run", async () => {
   if (c.server && c.detail === "Static preview") setTimeout(() => $("reload").click(), 1500);
 });
 on("stop", async () => { await api(`/api/terminal/jobs/${job}/stop`, {}); return true; });
+on("diagnose", async () => {
+  const r = await api("/api/debug/analyze", {
+    output: $("output").textContent.slice(-12000),
+    command: current()?.command || ""
+  });
+  const lines = [
+    "TYPE: " + r.error_type,
+    "SEVERITY: " + r.severity,
+    "SUMMARY: " + r.summary,
+    "",
+    "PROBABLE CAUSES",
+    ...(r.probable_causes.length ? r.probable_causes.map(x => "• " + x) : ["• None identified"]),
+    "",
+    "SUGGESTED CHECKS",
+    ...r.suggested_checks.map((x, i) => (i + 1) + ". " + x),
+    "",
+    "LIMITATIONS",
+    ...r.limitations
+  ];
+  if (r.location) lines.splice(3, 0, "LOCATION: " + r.location.file + ":" + r.location.line);
+  $("diagnosis").textContent = lines.join("\n");
+  $("diagnosis").hidden = false;
+});
 on("fix", async () => {
   if (fixes >= 3) throw new Error("Three fix attempts reached. Check the error yourself or rewrite the task.");
   fixes++;
