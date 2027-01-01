@@ -40,3 +40,16 @@ def test_redacts_private_key_blocks_and_known_token_formats(tmp_path):
     assert "private-material-value" not in result
     assert "ghp_123456789012345678901234567890123456" not in result
     assert "[REDACTED PRIVATE KEY BLOCK]" in result
+
+
+def test_context_scan_obeys_file_and_byte_limits(tmp_path, monkeypatch):
+    for name in ("a.py", "b.py", "c.py"):
+        (tmp_path / name).write_text("print('ok')", encoding="utf-8")
+
+    monkeypatch.setattr(context, "MAX_SCAN_FILES", 2)
+    monkeypatch.setattr(context, "MAX_SCAN_BYTES", 1000)
+
+    result = context.build(tmp_path)
+
+    assert len(result["files"]) == 2
+    assert set(result["files"]) == {"a.py", "b.py"}
