@@ -36,7 +36,7 @@ def test_basic_routes():
     assert post("/api/project/read", path="a.html").status_code == 200
 
 
-@pytest.mark.parametrize("path", [".env", "../x", "/etc/passwd", "C:/x", ".git/config", "k.pem"])
+@pytest.mark.parametrize("path", [".env", "../x", "/etc/passwd", "C:/x", ".git/config", "k.pem", "manifest.json.devpilot"])
 def test_blocked_paths(path):
     assert post("/api/project/read", path=path).status_code == 403
 
@@ -127,3 +127,20 @@ def test_terminal(project):
         time.sleep(0.1)
     assert s["exit_code"] == 1 and "failed" in s["output"]
     assert c.get("/api/project/backups").json() == []
+
+
+def test_rollback_rejects_tampered_manifest_identity(project):
+    bid = apply_().json()["backup_id"]
+    manifest_path = A.BACKUP_ROOT / bid / "manifest.json.devpilot"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["id"] = "20270101_000000_deadbeef"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    response = post(
+        "/api/project/rollback",
+        backup_id=bid,
+        approved=True,
+    )
+
+    assert response.status_code == 409
+    assert "identity check failed" in response.json()["detail"]
