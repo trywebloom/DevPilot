@@ -15,6 +15,7 @@ iframe{width:100%;height:320px;background:#fff;border:0;border-radius:6px}#note{
 <section id="review" hidden><h2>Review changes</h2><p id="summary"></p><pre id="diff"></pre><button id="apply">Approve and apply</button><button id="reject">Reject</button></section>
 <section><h2>Backups</h2><select id="backups"></select><button id="restore">Restore backup</button></section>
 </div><div>
+<section><h2>Project health</h2><button id="analyze">Analyze project</button><p id="analysisSummary">Run a read-only scan to inspect frameworks, dependencies, imports and entry points.</p><pre id="analysisReport" hidden></pre></section>
 <section><h2>Terminal</h2><select id="commands"></select><pre id="detail"></pre><button id="run">Approve and run</button><button id="stop" disabled>Stop</button><button id="fix" disabled>Propose a fix for this output</button><pre id="output">No command run yet.</pre></section>
 <section><h2>Preview</h2><button id="reload">Load preview</button><iframe id="frame" title="Preview" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></section>
 </div></main>
