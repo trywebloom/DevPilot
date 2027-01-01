@@ -62,15 +62,24 @@ def apply(root, backup_root, changes, hashes):
             if hashes.get(path) != sha(before):
                 raise ValueError(f"{path} changed since the preview. Generate a new proposal.")
             plan.append((path, target, before, replaced(before, old, new)))
+        backup_root = Path(backup_root)
+        backup_root.mkdir(parents=True, exist_ok=True)
         backup_id = datetime.now().strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
         folder = backup_root / backup_id
-        folder.mkdir()
-        manifest = {"id": backup_id, "created": datetime.now().isoformat(), "files": {}}
-        for path, _, before, after in plan:
-            (folder / path).parent.mkdir(parents=True, exist_ok=True)
-            (folder / path).write_bytes(before)
-            manifest["files"][path] = {"before": sha(before), "after": sha(after)}
-        (folder / "manifest.json.devpilot").write_text(json.dumps(manifest))
+        staging = Path(tempfile.mkdtemp(prefix=f".{backup_id}.tmp-", dir=backup_root))
+        try:
+            manifest = {"id": backup_id, "created": datetime.now().isoformat(), "files": {}}
+            for path, _, before, after in plan:
+                (staging / path).parent.mkdir(parents=True, exist_ok=True)
+                (staging / path).write_bytes(before)
+                manifest["files"][path] = {"before": sha(before), "after": sha(after)}
+            (staging / "manifest.json.devpilot").write_text(json.dumps(manifest))
+            # Publish only a complete backup. A crash or write failure while
+            # staging cannot leave a partial backup that looks restorable.
+            os.replace(staging, folder)
+        except Exception:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
         done = []
         try:
             for path, target, before, after in plan:
