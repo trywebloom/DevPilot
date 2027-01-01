@@ -112,7 +112,29 @@ def rollback(root, backup_root, backup_id, force=False):
             plan.append((path, target, data))
         if not plan:
             raise ValueError("Backup contains no files.")
-        for path, target, data in plan:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            atomic_write(target, data)
+        # Capture the current state before restoring anything. If one write fails,
+        # put every already-restored file back to its pre-rollback contents.
+        current = [(path, target, target.read_bytes() if target.is_file() else None)
+                   for path, target, _ in plan]
+        restored = []
+        try:
+            for path, target, data in plan:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                atomic_write(target, data)
+                restored.append(path)
+        except OSError as exc:
+            recovery_errors = []
+            for path, target, previous in reversed(current):
+                if path not in restored:
+                    continue
+                try:
+                    if previous is None:
+                        target.unlink(missing_ok=True)
+                    else:
+                        atomic_write(target, previous)
+                except OSError:
+                    recovery_errors.append(path)
+            raise RuntimeError(
+                f"Rollback failed. Recovery failures: {recovery_errors or 'none'}"
+            ) from exc
         return [p[0] for p in plan]
