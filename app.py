@@ -608,6 +608,28 @@ def build_project_context(task=""):
 # ---------- READ-ONLY PROJECT INTELLIGENCE ----------
 import project_intelligence
 
+# ---------- READ-ONLY TERMINAL DIAGNOSTICS ----------
+import debug_engine
+
+
+class DebugAnalysisRequest(BaseModel):
+    output: str
+    command: str = ""
+
+
+@app.post("/api/debug/analyze")
+def analyze_debug_output(payload: DebugAnalysisRequest):
+    if not payload.output.strip():
+        raise HTTPException(status_code=400, detail="Captured output cannot be empty.")
+    if len(payload.output) > debug_engine.MAX_OUTPUT:
+        raise HTTPException(status_code=413, detail=f"Output is limited to {debug_engine.MAX_OUTPUT} characters.")
+    try:
+        return debug_engine.analyze_output(payload.output, payload.command)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+
 
 @app.get("/api/project/analyze")
 def analyze_project():
