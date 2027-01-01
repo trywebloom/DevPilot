@@ -89,3 +89,26 @@ def test_terminal(project):
         time.sleep(0.1)
     assert s["exit_code"] == 1 and "failed" in s["output"]
     assert c.get("/api/project/backups").json() == []
+
+
+
+def test_project_analysis_reports_python_syntax_and_duplicate_files(project):
+    (project / "broken.py").write_text("def broken(:\n    pass\n")
+    (project / "copy.js").write_text("export const value = 1;\n")
+    (project / "same.js").write_text("export const value = 1;\n")
+    report = c.get("/api/project/analyze").json()
+    assert report["status"] == "analysis_complete"
+    assert report["files_scanned"] >= 3
+    assert any(item["type"] == "python_syntax_error" for item in report["findings"])
+    assert any(item["type"] == "duplicate_file_content" for item in report["findings"])
+    assert 0 <= report["health_score"] <= 100
+
+
+def test_project_analysis_does_not_execute_project_code(project):
+    marker = project / "should_not_exist.txt"
+    (project / "danger.py").write_text(
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('executed')\n"
+    )
+    response = c.get("/api/project/analyze")
+    assert response.status_code == 200
+    assert not marker.exists()
