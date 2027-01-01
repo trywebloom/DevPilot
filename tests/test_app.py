@@ -112,3 +112,27 @@ def test_project_analysis_does_not_execute_project_code(project):
     response = c.get("/api/project/analyze")
     assert response.status_code == 200
     assert not marker.exists()
+
+
+
+def test_project_analysis_detects_python_dependencies_and_fastapi(project):
+    (project / "requirements.txt").write_text(
+        "fastapi>=0.115,<1\nuvicorn[standard]>=0.30\npython-dotenv>=1.0\n"
+    )
+    report = c.get("/api/project/analyze").json()
+    assert "FastAPI" in report["frameworks"]
+    assert {"fastapi", "uvicorn", "python-dotenv"}.issubset(
+        set(report["dependencies"])
+    )
+    assert report["dependency_count"] >= 3
+
+
+def test_project_analysis_combines_javascript_and_python_manifests(project):
+    (project / "requirements.txt").write_text("flask>=3\n")
+    (project / "package.json").write_text(json.dumps({
+        "dependencies": {"react": "^19.0.0"},
+        "devDependencies": {"vite": "^6.0.0"},
+    }))
+    report = c.get("/api/project/analyze").json()
+    assert {"Flask", "React", "Vite"}.issubset(set(report["frameworks"]))
+    assert {"flask", "react", "vite"}.issubset(set(report["dependencies"]))
