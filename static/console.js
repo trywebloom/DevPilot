@@ -34,20 +34,20 @@ on("analyze", async () => {
     `Health score: ${r.health_score}/100 (heuristic) · ${r.files_scanned} files scanned · ${(r.frameworks || []).join(", ") || "Framework not detected"} · ${r.dependency_count} dependencies · ${r.broken_import_count || 0} unresolved local imports`;
   $("analysisReport").textContent = [
     "ENTRY POINTS",
-    ...(a.entrypoints || []).length ? a.entrypoints : ["None detected"],
+    ...((a.entrypoints || []).length ? a.entrypoints : ["None detected"]),
     "",
     "PROJECT DIRECTORIES",
-    ...(a.directories || []).length ? a.directories : ["Root only"],
+    ...((a.directories || []).length ? a.directories : ["Root only"]),
     "",
     "IMPORT RELATIONSHIPS",
     String(r.import_relationship_count || 0),
     "",
     "FINDINGS",
-    ...findings.length ? findings : ["No findings from the current checks."],
+    ...(findings.length ? findings : ["No findings from the current checks."]),
     "",
     "LIMITATIONS",
     ...(r.limitations || [])
-  ].join("\\n");
+  ].join("\n");
   $("analysisReport").hidden = false;
 });
 const current = () => commands.find(c => c.id === $("commands").value);
