@@ -167,3 +167,36 @@ def test_project_analysis_resolves_relative_javascript_imports(project):
         item.get("specifier") == "./missing"
         for item in report["findings"]
     )
+
+
+def test_debug_analysis_identifies_python_missing_module():
+    output = (
+        'Traceback (most recent call last):\n'
+        '  File "/workspace/app.py", line 12, in <module>\n'
+        '    import missing_package\n'
+        'ModuleNotFoundError: No module named "missing_package"\n'
+    )
+    response = post("/api/debug/analyze", output=output, command="python app.py")
+    assert response.status_code == 200
+    report = response.json()
+    assert report["error_type"] == "missing_dependency_or_module"
+    assert report["severity"] == "high"
+    assert report["location"]["file"] == "/workspace/app.py"
+    assert report["location"]["line"] == 12
+    assert report["retryable"] is False
+
+
+def test_debug_analysis_redacts_secrets_and_suggests_test_checks():
+    output = "FAILED test_login.py::test_login - AssertionError: API_KEY=sk-12345678901234567890"
+    response = post("/api/debug/analyze", output=output, command="pytest -q")
+    assert response.status_code == 200
+    report = response.json()
+    assert report["error_type"] == "test_failure"
+    assert report["retryable"] is True
+    assert "sk-12345678901234567890" not in report["output_excerpt"]
+    assert "[REDACTED]" in report["output_excerpt"]
+
+
+def test_debug_analysis_rejects_empty_and_oversized_output():
+    assert post("/api/debug/analyze", output="  ").status_code == 400
+    assert post("/api/debug/analyze", output="x" * 12001).status_code == 413
