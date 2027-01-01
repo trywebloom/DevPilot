@@ -24,11 +24,13 @@ KNOWN_KEYS = re.compile(
 def redact(text):
     """Remove common credential formats while preserving surrounding source."""
     text = PRIVATE_KEY_BLOCK.sub("[REDACTED PRIVATE KEY BLOCK]", text)
+    # Redact bearer credentials before the generic Authorization assignment
+    # matcher, which may otherwise consume only the word "Bearer".
+    text = BEARER.sub("Bearer [REDACTED]", text)
     text = SECRET_ASSIGNMENT.sub(
         lambda match: match.group("prefix") + "[REDACTED]",
         text,
     )
-    text = BEARER.sub("Bearer [REDACTED]", text)
     return KNOWN_KEYS.sub("[REDACTED TOKEN]", text)
 
 
