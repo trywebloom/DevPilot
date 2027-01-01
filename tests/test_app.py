@@ -162,3 +162,41 @@ def test_failed_backup_staging_leaves_no_partial_backup(project, monkeypatch):
     assert (project / "a.html").read_bytes() == original
     assert c.get("/api/project/backups").json() == []
     assert list(A.BACKUP_ROOT.iterdir()) == []
+
+
+def test_apply_recovers_if_write_raises_after_replacement(project, monkeypatch):
+    second = project / "b.html"
+    second.write_text("before", encoding="utf-8")
+    changes = [
+        {"path": "a.html", "action": "modify", "old_code": "<h1>\nold",
+         "new_code": "<h1>\nchanged"},
+        {"path": "b.html", "action": "modify", "old_code": "before",
+         "new_code": "after"},
+    ]
+    previews = post("/api/project/diff-preview", changes=changes).json()["previews"]
+    hashes = {item["path"]: item["sha256"] for item in previews}
+    original_a = (project / "a.html").read_bytes()
+    original_b = second.read_bytes()
+
+    real_atomic_write = A.safe_files.atomic_write
+    calls = {"count": 0}
+
+    def fail_after_second_replace(path, data):
+        calls["count"] += 1
+        result = real_atomic_write(path, data)
+        if calls["count"] == 2:
+            raise OSError("simulated disk failure after replacement")
+        return result
+
+    monkeypatch.setattr(A.safe_files, "atomic_write", fail_after_second_replace)
+    response = post(
+        "/api/project/apply",
+        changes=changes,
+        approved=True,
+        hashes=hashes,
+    )
+
+    assert response.status_code == 500
+    assert (project / "a.html").read_bytes() == original_a
+    assert second.read_bytes() == original_b
+    assert len(c.get("/api/project/backups").json()) == 1
