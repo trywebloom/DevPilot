@@ -603,3 +603,16 @@ def list_backups():
 def build_project_context(task=""):
     import context
     return context.build(PROJECT_ROOT, task)
+
+
+# ---------- READ-ONLY PROJECT INTELLIGENCE ----------
+import project_intelligence
+
+
+@app.get("/api/project/analyze")
+def analyze_project():
+    """Generate a lightweight, read-only project health report."""
+    try:
+        return project_intelligence.analyze(PROJECT_ROOT)
+    except OSError:
+        raise HTTPException(status_code=500, detail="Project analysis could not be completed.")
