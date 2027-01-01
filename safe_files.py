@@ -80,19 +80,23 @@ def apply(root, backup_root, changes, hashes):
         except Exception:
             shutil.rmtree(staging, ignore_errors=True)
             raise
-        done = []
+        attempted = []
         try:
             for path, target, before, after in plan:
+                # Track before writing: atomic_write may replace the destination
+                # and then raise while cleaning up its temporary file.
+                attempted.append((path, target, before))
                 atomic_write(target, after)
-                done.append((path, target, before))
         except OSError as exc:
             failed = []
-            for path, target, before in done:
+            for path, target, before in reversed(attempted):
                 try:
                     atomic_write(target, before)
                 except OSError:
                     failed.append(path)
-            raise RuntimeError(f"Write failed. Backup {backup_id}. Not restored: {failed or 'none'}") from exc
+            raise RuntimeError(
+                f"Write failed. Backup {backup_id}. Not restored: {failed or 'none'}"
+            ) from exc
         return backup_id, [p[0] for p in plan]
 
 
