@@ -77,7 +77,7 @@ def test_rollback_recovers_if_a_restore_write_fails(project, monkeypatch):
     second = project / "b.html"
     second.write_text("before", encoding="utf-8")
     changes = [
-        {"path": "a.html", "action": "modify", "old_code": "<h1>\nnew",
+        {"path": "a.html", "action": "modify", "old_code": "<h1>\nold",
          "new_code": "<h1>\nchanged"},
         {"path": "b.html", "action": "modify", "old_code": "before",
          "new_code": "after"},
