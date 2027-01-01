@@ -116,16 +116,18 @@ def rollback(root, backup_root, backup_id, force=False):
         # put every already-restored file back to its pre-rollback contents.
         current = [(path, target, target.read_bytes() if target.is_file() else None)
                    for path, target, _ in plan]
-        restored = []
+        attempted = []
         try:
             for path, target, data in plan:
                 target.parent.mkdir(parents=True, exist_ok=True)
+                # Track before writing: atomic_write can report an error after
+                # the replacement has already reached the destination.
+                attempted.append(path)
                 atomic_write(target, data)
-                restored.append(path)
         except OSError as exc:
             recovery_errors = []
             for path, target, previous in reversed(current):
-                if path not in restored:
+                if path not in attempted:
                     continue
                 try:
                     if previous is None:
