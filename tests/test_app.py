@@ -69,9 +69,10 @@ def test_rollback_recovers_if_a_restore_write_fails(project, monkeypatch):
 
     def fail_on_second_write(path, data):
         calls["count"] += 1
+        result = real_atomic_write(path, data)
         if calls["count"] == 2:
-            raise OSError("simulated disk failure")
-        return real_atomic_write(path, data)
+            raise OSError("simulated disk failure after replacement")
+        return result
 
     # A two-file backup is needed to exercise partial multi-file recovery.
     second = project / "b.html"
@@ -94,6 +95,7 @@ def test_rollback_recovers_if_a_restore_write_fails(project, monkeypatch):
 
     assert target.read_bytes() == b"<h1>\r\nchanged\r\n</h1>\r\n"
     assert second.read_text(encoding="utf-8") == "after"
+
 
 def test_ai_routes_with_fake_provider(monkeypatch):
     reply = "```json\n" + json.dumps({"summary": "s", "changes": CHANGE}) + "\n```"
