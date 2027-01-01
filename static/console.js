@@ -93,7 +93,7 @@ async function poll() {
   const s = await api(`/api/terminal/jobs/${job}`);
   const done = s.exit_code !== null;
   $("output").textContent = `$ ${s.command}\n${s.output}\n${done ? (s.timed_out ? "Timed out." : "Exit code " + s.exit_code) : "Running..."}`;
-  $("stop").disabled = done; $("fix").disabled = !s.output;
+  $("stop").disabled = done; $("fix").disabled = !s.output; $("diagnose").disabled = !s.output;
   if (!done) setTimeout(poll, 1000);
 }
 on("run", async () => {
@@ -104,6 +104,29 @@ on("run", async () => {
   if (c.server && c.detail === "Static preview") setTimeout(() => $("reload").click(), 1500);
 });
 on("stop", async () => { await api(`/api/terminal/jobs/${job}/stop`, {}); return true; });
+on("diagnose", async () => {
+  const r = await api("/api/debug/analyze", {
+    output: $("output").textContent.slice(-12000),
+    command: current()?.command || ""
+  });
+  const lines = [
+    "TYPE: " + r.error_type,
+    "SEVERITY: " + r.severity,
+    "SUMMARY: " + r.summary,
+    "",
+    "PROBABLE CAUSES",
+    ...(r.probable_causes.length ? r.probable_causes.map(x => "• " + x) : ["• None identified"]),
+    "",
+    "SUGGESTED CHECKS",
+    ...r.suggested_checks.map((x, i) => (i + 1) + ". " + x),
+    "",
+    "LIMITATIONS",
+    ...r.limitations
+  ];
+  if (r.location) lines.splice(3, 0, "LOCATION: " + r.location.file + ":" + r.location.line);
+  $("diagnosis").textContent = lines.join("\n");
+  $("diagnosis").hidden = false;
+});
 on("fix", async () => {
   if (fixes >= 3) throw new Error("Three fix attempts reached. Check the error yourself or rewrite the task.");
   fixes++;
