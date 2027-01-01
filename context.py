@@ -12,7 +12,7 @@ MAX_SCAN_BYTES = 20_000_000
 # Match common secret-bearing assignments in environment files, source code,
 # and JSON/YAML-like configuration. The value may be quoted or unquoted.
 SECRET_ASSIGNMENT = re.compile(
-    r"""(?im)(?P<prefix>(?:^|[,{]\s*)(?:export\s+)?(?:(?:const|let|var)\s+)?["']?[A-Za-z0-9_.-]*(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth(?:entication)?[_-]?token|client[_-]?secret|secret|password|passwd|credential|private[_-]?key|authorization|bearer)[A-Za-z0-9_.-]*["']?\s*[:=]\s*)(?P<value>"[^"\r\n]*"|'[^'\r\n]*'|[^,;\s}#\r\n]+)"""
+    r"""(?im)(?P<prefix>(?:^|[,{]\s*|(?:[A-Za-z_$][\w$]*\s*\.\s*)+)(?:export\s+)?(?:(?:const|let|var)\s+)?["']?[A-Za-z0-9_.-]*(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth(?:entication)?[_-]?token|client[_-]?secret|service[_-]?role|database[_-]?url|connection[_-]?string|secret|password|passwd|credential|private[_-]?key|authorization|bearer)[A-Za-z0-9_.-]*["']?\s*[:=]\s*)(?P<value>"[^"\r\n]*"|'[^'\r\n]*'|[^,;\s}#\r\n]+)"""
 )
 BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
 PRIVATE_KEY_BLOCK = re.compile(
