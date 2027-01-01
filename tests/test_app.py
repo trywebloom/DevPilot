@@ -144,3 +144,21 @@ def test_rollback_rejects_tampered_manifest_identity(project):
 
     assert response.status_code == 409
     assert "identity check failed" in response.json()["detail"]
+
+
+def test_failed_backup_staging_leaves_no_partial_backup(project, monkeypatch):
+    original = (project / "a.html").read_bytes()
+    real_write_bytes = Path.write_bytes
+
+    def fail_staging_write(path, data):
+        if ".tmp-" in path.parent.name:
+            raise OSError("simulated backup disk failure")
+        return real_write_bytes(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", fail_staging_write)
+    response = apply_()
+
+    assert response.status_code == 500
+    assert (project / "a.html").read_bytes() == original
+    assert c.get("/api/project/backups").json() == []
+    assert list(A.BACKUP_ROOT.iterdir()) == []
