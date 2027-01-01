@@ -6,6 +6,8 @@ from pathlib import Path
 import safe_files
 
 TYPES = {".html", ".css", ".js", ".jsx", ".ts", ".tsx", ".py", ".md", ".sql"}
+MAX_SCAN_FILES = 2000
+MAX_SCAN_BYTES = 20_000_000
 
 # Match common secret-bearing assignments in environment files, source code,
 # and JSON/YAML-like configuration. The value may be quoted or unquoted.
@@ -37,24 +39,35 @@ def redact(text):
 def build(root, task=""):
     root = Path(root)
     found = {}
+    scanned_files = 0
+    scanned_bytes = 0
     skip = safe_files.BLOCKED_DIRS | {".wrangler", ".vercel"}
     for folder, dirs, names in os.walk(root):
-        dirs[:] = [
+        dirs[:] = sorted(
             d for d in dirs
             if d.lower() not in skip and not d.startswith("_stitch")
-        ]
-        for name in names:
+            and not (Path(folder) / d).is_symlink()
+        )
+        for name in sorted(names):
             path = Path(folder, name)
-            rel = path.relative_to(root).as_posix()
             if path.suffix.lower() not in TYPES:
                 continue
+            if scanned_files >= MAX_SCAN_FILES or scanned_bytes >= MAX_SCAN_BYTES:
+                break
+            rel = path.relative_to(root).as_posix()
             try:
                 safe_files.check_path(root, rel)
-                if path.stat().st_size <= 100_000:
-                    content = path.read_text("utf-8-sig")
-                    found[rel] = redact(content)
+                size = path.stat().st_size
+                if size > 100_000 or scanned_bytes + size > MAX_SCAN_BYTES:
+                    continue
+                content = path.read_text("utf-8-sig")
+                found[rel] = redact(content)
+                scanned_files += 1
+                scanned_bytes += size
             except (OSError, ValueError, UnicodeError):
                 continue
+        if scanned_files >= MAX_SCAN_FILES or scanned_bytes >= MAX_SCAN_BYTES:
+            break
 
     lower = task.lower()
     words = set(re.findall(r"[a-z0-9]{4,}", lower))
