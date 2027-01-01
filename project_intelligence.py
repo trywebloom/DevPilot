@@ -79,6 +79,165 @@ def _pyproject_dependencies(path: Path) -> set[str]:
     return found
 
 
+
+def _python_module_index(root: Path, source_files: list[str]) -> set[str]:
+    modules = set()
+    for rel in source_files:
+        path = Path(rel)
+        if path.suffix != ".py":
+            continue
+        parts = list(path.with_suffix("").parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        if parts:
+            modules.add(".".join(parts))
+    return modules
+
+
+def _resolve_python_import(
+    root: Path, source_rel: str, node: ast.AST, modules: set[str]
+) -> tuple[str | None, bool]:
+    """Return (target module, is_definitely_local) for a Python import."""
+    source = Path(source_rel)
+    package_parts = list(source.with_suffix("").parts[:-1])
+    if source.name == "__init__.py":
+        package_parts = list(source.with_suffix("").parts)
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            candidate = alias.name
+            if candidate in modules:
+                return candidate, True
+            first = candidate.split(".", 1)[0]
+            if any(m == first or m.startswith(first + ".") for m in modules):
+                return candidate, True
+        return None, False
+    if isinstance(node, ast.ImportFrom):
+        if node.level:
+            keep = max(0, len(package_parts) - node.level + 1)
+            base = package_parts[:keep]
+            if node.module:
+                base.extend(node.module.split("."))
+            candidate = ".".join(base)
+            if candidate in modules:
+                return candidate, True
+            if candidate:
+                parent = ".".join(candidate.split(".")[:-1])
+                if parent in modules or any(m.startswith(candidate + ".") for m in modules):
+                    return candidate, True
+                return candidate, True
+            return None, True
+        candidate = node.module or ""
+        if candidate in modules:
+            return candidate, True
+        first = candidate.split(".", 1)[0] if candidate else ""
+        if first and any(m == first or m.startswith(first + ".") for m in modules):
+            return candidate, True
+    return None, False
+
+
+def _js_import_specifiers(text: str) -> list[str]:
+    # Deliberately conservative: only static import/export and require() forms.
+    pattern = re.compile(
+        r"""(?:\bimport\s+(?:[^'"]*?\s+from\s+)?|\bexport\s+[^'"]*?\s+from\s+|\brequire\s*\(\s*)['"]([^'"]+)['"]"""
+    )
+    return pattern.findall(text)
+
+
+def _resolve_js_import(root: Path, source_rel: str, specifier: str) -> str | None:
+    if not specifier.startswith("."):
+        return None
+    base = (root / source_rel).parent / specifier
+    candidates = [base]
+    for ext in (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".json"):
+        candidates.append(Path(str(base) + ext))
+    for name in ("index.js", "index.jsx", "index.ts", "index.tsx", "index.mjs", "index.cjs"):
+        candidates.append(base / name)
+    for candidate in candidates:
+        try:
+            if candidate.is_file() and not candidate.is_symlink():
+                return candidate.resolve().relative_to(root).as_posix()
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def _architecture(root: Path, source_files: list[str]) -> dict:
+    directories = sorted({
+        str(Path(rel).parent).replace("\\", "/")
+        for rel in source_files if str(Path(rel).parent) != "."
+    })
+    entry_names = {
+        "main.py", "app.py", "asgi.py", "wsgi.py", "__main__.py",
+        "index.js", "index.jsx", "index.ts", "index.tsx",
+        "main.js", "main.jsx", "main.ts", "main.tsx",
+        "server.js", "server.ts",
+    }
+    entrypoints = [
+        rel for rel in source_files
+        if Path(rel).name.lower() in entry_names
+        or rel.lower().endswith(("manage.py", "vite.config.js", "vite.config.ts"))
+    ]
+    return {
+        "source_file_count": len(source_files),
+        "directories": directories[:200],
+        "entrypoints": sorted(entrypoints)[:100],
+        "truncated": len(directories) > 200 or len(entrypoints) > 100,
+    }
+
+
+def _import_graph(root: Path, source_files: list[str]) -> tuple[list[dict], list[dict]]:
+    modules = _python_module_index(root, source_files)
+    relationships, broken = [], []
+    for rel in source_files:
+        path = root / rel
+        try:
+            text = path.read_text("utf-8-sig")
+        except (OSError, UnicodeError):
+            continue
+        ext = path.suffix.lower()
+        if ext == ".py":
+            try:
+                tree = ast.parse(text, filename=rel)
+            except (SyntaxError, UnicodeError):
+                continue
+            for node in ast.walk(tree):
+                if not isinstance(node, (ast.Import, ast.ImportFrom)):
+                    continue
+                target, local = _resolve_python_import(root, rel, node, modules)
+                if not local or not target:
+                    continue
+                line = getattr(node, "lineno", None)
+                exists = target in modules
+                item = {
+                    "source": rel, "target": target, "line": line,
+                    "language": "python",
+                }
+                relationships.append(item)
+                if not exists:
+                    broken.append({
+                        **item, "severity": "medium",
+                        "type": "unresolved_local_import",
+                        "message": f"Local Python import '{target}' could not be resolved.",
+                    })
+        elif ext in {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:
+            for specifier in _js_import_specifiers(text):
+                if not specifier.startswith("."):
+                    continue
+                target = _resolve_js_import(root, rel, specifier)
+                item = {
+                    "source": rel, "specifier": specifier,
+                    "target": target, "language": "javascript",
+                }
+                relationships.append(item)
+                if target is None:
+                    broken.append({
+                        **item, "severity": "medium",
+                        "type": "unresolved_local_import",
+                        "message": f"Relative import '{specifier}' could not be resolved.",
+                    })
+    return relationships[:500], broken[:200]
+
+
 def analyze(root: Path) -> dict:
     root = root.resolve()
     files, findings, extensions = [], [], {}
@@ -173,6 +332,10 @@ def analyze(root: Path) -> dict:
             "message": "No common package/dependency manifest was detected.",
         })
 
+    relationships, broken_imports = _import_graph(root, files)
+    findings.extend(broken_imports)
+    architecture = _architecture(root, files)
+
     counts = {level: sum(1 for f in findings if f["severity"] == level)
               for level in ("high", "medium", "low")}
     score = max(0, 100 - counts["high"] * 15 - counts["medium"] * 7 - counts["low"] * 2)
@@ -185,13 +348,17 @@ def analyze(root: Path) -> dict:
         "dependency_count": len(dependencies),
         "dependencies": dependencies[:200],
         "extension_summary": extensions,
+        "architecture": architecture,
+        "import_relationship_count": len(relationships),
+        "import_relationships": relationships,
+        "broken_import_count": len(broken_imports),
         "health_score": score,
         "finding_counts": counts,
         "findings": findings,
         "limitations": [
             "Read-only heuristic analysis; project code is never executed.",
-            "Import resolution, unused-code detection and bug severity are not yet comprehensive.",
-            "Framework and dependency detection is based on package manifests, not a complete import graph.",
+            "Import analysis covers Python imports and static relative JavaScript/TypeScript paths; dynamic imports and alias configuration are not fully resolved.",
+            "Framework and dependency detection is based on package manifests; import relationships are best-effort static analysis.",
             "A clean report does not prove the project is free of defects.",
         ],
     }
