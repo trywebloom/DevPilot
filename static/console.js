@@ -24,6 +24,32 @@ async function refresh() {
   showDetail();
   $("backups").replaceChildren(...(await api("/api/project/backups")).map(b => new Option(b, b)));
 }
+on("analyze", async () => {
+  const r = await api("/api/project/analyze");
+  const a = r.architecture || {};
+  const findings = (r.findings || []).map(f =>
+    `[${String(f.severity || "info").toUpperCase()}] ${f.file || f.source || ""} ${f.line ? "line " + f.line : ""} — ${f.message || f.type}`
+  );
+  $("analysisSummary").textContent =
+    `Health score: ${r.health_score}/100 (heuristic) · ${r.files_scanned} files scanned · ${(r.frameworks || []).join(", ") || "Framework not detected"} · ${r.dependency_count} dependencies · ${r.broken_import_count || 0} unresolved local imports`;
+  $("analysisReport").textContent = [
+    "ENTRY POINTS",
+    ...(a.entrypoints || []).length ? a.entrypoints : ["None detected"],
+    "",
+    "PROJECT DIRECTORIES",
+    ...(a.directories || []).length ? a.directories : ["Root only"],
+    "",
+    "IMPORT RELATIONSHIPS",
+    String(r.import_relationship_count || 0),
+    "",
+    "FINDINGS",
+    ...findings.length ? findings : ["No findings from the current checks."],
+    "",
+    "LIMITATIONS",
+    ...(r.limitations || [])
+  ].join("\\n");
+  $("analysisReport").hidden = false;
+});
 const current = () => commands.find(c => c.id === $("commands").value);
 function showDetail() {
   const c = current();
