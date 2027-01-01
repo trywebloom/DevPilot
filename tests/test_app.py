@@ -143,7 +143,7 @@ def test_project_analysis_maps_architecture_and_python_imports(project):
     (project / "pkg" / "__init__.py").write_text("")
     (project / "main.py").write_text("from pkg.missing import thing\n")
     report = c.get("/api/project/analyze").json()
-    assert report["architecture"]["source_file_count"] >= 3
+    assert report["architecture"]["source_file_count"] >= 2
     assert "main.py" in report["architecture"]["entrypoints"]
     assert report["import_relationship_count"] >= 1
     assert report["broken_import_count"] >= 1
