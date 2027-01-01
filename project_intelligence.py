@@ -14,6 +14,11 @@ from pathlib import Path
 
 import safe_files
 
+try:
+    import tomllib
+except ImportError:  # Python versions before 3.11
+    tomllib = None
+
 IGNORED = safe_files.BLOCKED_DIRS | {
     ".git", ".next", ".nuxt", ".vercel", ".wrangler", "coverage",
     "dist", "build", ".idea", ".vscode", "__pycache__",
@@ -21,9 +26,6 @@ IGNORED = safe_files.BLOCKED_DIRS | {
 SOURCE = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
 MAX_FILES = 1500
 MAX_FILE_BYTES = 300_000
-IMPORT_RE = re.compile(
-    r"""(?:from\s*|import\s*)["']([^"']+)["']|require\(\s*["']([^"']+)["']\s*\)"""
-)
 
 
 def _read_json(path: Path):
@@ -33,6 +35,50 @@ def _read_json(path: Path):
         return {}
 
 
+def _normalise_package(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name.strip().lower())
+
+
+def _requirements_dependencies(path: Path) -> set[str]:
+    """Read simple PEP 508 requirement names without installing or importing them."""
+    found = set()
+    try:
+        lines = path.read_text("utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return found
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith(("#", "-", "git+", "http:", "https:")):
+            continue
+        match = re.match(r"([A-Za-z0-9][A-Za-z0-9._-]*)", line)
+        if match:
+            found.add(_normalise_package(match.group(1)))
+    return found
+
+
+def _pyproject_dependencies(path: Path) -> set[str]:
+    if tomllib is None:
+        return set()
+    try:
+        data = tomllib.loads(path.read_text("utf-8-sig"))
+    except (OSError, UnicodeError, ValueError):
+        return set()
+    project = data.get("project", {}) if isinstance(data, dict) else {}
+    entries = list(project.get("dependencies", []) or [])
+    optional = project.get("optional-dependencies", {}) or {}
+    if isinstance(optional, dict):
+        for group in optional.values():
+            if isinstance(group, list):
+                entries.extend(group)
+    found = set()
+    for entry in entries:
+        if isinstance(entry, str):
+            match = re.match(r"([A-Za-z0-9][A-Za-z0-9._-]*)", entry.strip())
+            if match:
+                found.add(_normalise_package(match.group(1)))
+    return found
+
+
 def analyze(root: Path) -> dict:
     root = root.resolve()
     files, findings, extensions = [], [], {}
@@ -40,28 +86,39 @@ def analyze(root: Path) -> dict:
     package = _read_json(root / "package.json")
     pyproject = root / "pyproject.toml"
     requirements = root / "requirements.txt"
-    dependencies = sorted(set(
-        list((package.get("dependencies") or {}).keys())
-        + list((package.get("devDependencies") or {}).keys())
-    )) if isinstance(package, dict) else []
+
+    js_dependencies = set()
+    if isinstance(package, dict):
+        for section in ("dependencies", "devDependencies", "optionalDependencies"):
+            values = package.get(section) or {}
+            if isinstance(values, dict):
+                js_dependencies.update(_normalise_package(k) for k in values)
+
+    python_dependencies = _requirements_dependencies(requirements)
+    python_dependencies.update(_pyproject_dependencies(pyproject))
+    dependencies = sorted(js_dependencies | python_dependencies)
 
     frameworks = []
-    for name, markers in {
-        "React": ("react",),
-        "Next.js": ("next",),
-        "Vue": ("vue",),
-        "Nuxt": ("nuxt",),
-        "Vite": ("vite",),
-        "Express": ("express",),
-        "FastAPI": ("fastapi",),
-        "Django": ("django",),
-        "Flask": ("flask",),
-    }.items():
-        if any(m in dependencies for m in markers):
-            frameworks.append(name)
+    framework_markers = {
+        "React": "react",
+        "Next.js": "next",
+        "Vue": "vue",
+        "Nuxt": "nuxt",
+        "Vite": "vite",
+        "Express": "express",
+        "FastAPI": "fastapi",
+        "Django": "django",
+        "Flask": "flask",
+    }
+    for label, marker in framework_markers.items():
+        if marker in dependencies:
+            frameworks.append(label)
     if (root / "manage.py").exists() and "Django" not in frameworks:
         frameworks.append("Django")
 
+    manifest_found = bool(
+        package or requirements.exists() or pyproject.exists()
+    )
     for current, dirs, names in os.walk(root, followlinks=False):
         base = Path(current)
         dirs[:] = [
@@ -110,7 +167,7 @@ def analyze(root: Path) -> dict:
                 "message": "Files have identical content; review whether duplication is intentional.",
             })
 
-    if not dependencies and not requirements.exists() and not pyproject.exists() and not package:
+    if not manifest_found:
         findings.append({
             "severity": "medium", "type": "missing_dependency_manifest",
             "message": "No common package/dependency manifest was detected.",
@@ -134,6 +191,7 @@ def analyze(root: Path) -> dict:
         "limitations": [
             "Read-only heuristic analysis; project code is never executed.",
             "Import resolution, unused-code detection and bug severity are not yet comprehensive.",
+            "Framework and dependency detection is based on package manifests, not a complete import graph.",
             "A clean report does not prove the project is free of defects.",
         ],
     }
