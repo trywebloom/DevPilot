@@ -493,7 +493,7 @@ def terminal_stop(job_id: str):
 
 @app.get("/api/project/backups")
 def list_backups():
-    return sorted((p.name for p in BACKUP_ROOT.iterdir() if p.is_dir() and re.fullmatch(r"\\d{8}_\\d{6}_[a-f0-9]{8}", p.name)), reverse=True)[:30]
+    return sorted((p.name for p in BACKUP_ROOT.iterdir() if p.is_dir() and re.fullmatch(r"\d{8}_\d{6}_[a-f0-9]{8}", p.name)), reverse=True)[:30]
 
 
 def build_project_context(task=""):
