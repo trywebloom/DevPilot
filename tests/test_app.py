@@ -136,3 +136,34 @@ def test_project_analysis_combines_javascript_and_python_manifests(project):
     report = c.get("/api/project/analyze").json()
     assert {"Flask", "React", "Vite"}.issubset(set(report["frameworks"]))
     assert {"flask", "react", "vite"}.issubset(set(report["dependencies"]))
+
+
+def test_project_analysis_maps_architecture_and_python_imports(project):
+    (project / "pkg").mkdir()
+    (project / "pkg" / "__init__.py").write_text("")
+    (project / "main.py").write_text("from pkg.missing import thing\n")
+    report = c.get("/api/project/analyze").json()
+    assert report["architecture"]["source_file_count"] >= 3
+    assert "main.py" in report["architecture"]["entrypoints"]
+    assert report["import_relationship_count"] >= 1
+    assert report["broken_import_count"] >= 1
+    assert any(
+        item["type"] == "unresolved_local_import"
+        and item["source"] == "main.py"
+        for item in report["findings"]
+    )
+
+
+def test_project_analysis_resolves_relative_javascript_imports(project):
+    (project / "src").mkdir()
+    (project / "src" / "main.ts").write_text(
+        'import { ok } from "./ok";\nimport { missing } from "./missing";\n'
+    )
+    (project / "src" / "ok.ts").write_text("export const ok = true;\n")
+    report = c.get("/api/project/analyze").json()
+    assert report["import_relationship_count"] >= 2
+    assert report["broken_import_count"] == 1
+    assert any(
+        item.get("specifier") == "./missing"
+        for item in report["findings"]
+    )
