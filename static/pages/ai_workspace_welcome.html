@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workspace â€” Welcome â€” DevPilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101114',
+        'surface-container-low': '#14161B',
+        'surface-container': '#181A20',
+        'surface-container-high': '#1F222A',
+        'surface-container-highest': '#262A34',
+        'on-surface': '#F2F0F4',
+        'on-surface-variant': '#919094',
+        'outline': '#292C34',
+        'outline-variant': '#1F222A',
+        'primary': '#8B7CFF',
+        'on-primary': '#101114',
+        'primary-container': '#241E46',
+        'on-primary-container': '#E4DFFF',
+        'secondary': '#58C7DC',
+        'on-secondary': '#001F25',
+        'secondary-container': '#00363E',
+        'on-secondary-container': '#A2EEFF',
+        'success': '#45DFA4',
+        'on-success': '#002114',
+        'success-container': '#0D261C',
+        'on-success-container': '#BEFFDC',
+        'warning': '#F9BD22',
+        'on-warning': '#261A00',
+        'warning-container': '#29200A',
+        'on-warning-container': '#FFDF9F',
+        'error': '#FF8887',
+        'on-error': '#410006',
+        'error-container': '#2C1418',
+        'on-error-container': '#FFDAD8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-toggle': '200ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .sidebar-collapsed { width: 64px !important; }
+    .sidebar-collapsed .sidebar-hide { display: none !important; }
+    .sidebar-collapsed .sidebar-center { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="left-sidebar" class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-outline flex flex-col justify-between transition-all duration-panel-toggle ease-panel-toggle" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <!-- Brand & Collapse -->
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded-sm bg-primary-container border border-primary flex items-center justify-center shrink-0">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 4L7.5 8L3 12" stroke="#8B7CFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M8.5 12H13" stroke="#58C7DC" stroke-width="1.75" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <span data-design-text-token="title-md" class="sidebar-hide font-title text-title-md text-on-surface tracking-tight">DevPilot</span>
+          </div>
+          <button type="button" id="sidebar-toggle-btn" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- New Task Action -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="sidebar-center w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i data-lucide="plus" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-hide">New task</span>
+        </button>
+
+        <!-- Workspace Selector -->
+        <div class="sidebar-hide flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="px-gutter-xs font-label text-label-sm text-on-surface-variant">Workspace</span>
+          <button type="button" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-low border border-outline hover:border-primary transition-colors duration-state-change text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <i data-lucide="folder-git-2" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface truncate">acme-storefront</span>
+            </div>
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-on-surface-variant shrink-0" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="sidebar-hide px-gutter-xs pb-gutter-xs font-label text-label-sm text-on-surface-variant">Navigation</span>
+          <a href="../overview/Overview.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Overview</span>
+          </a>
+          <a href="../ai-workspace-welcome/AIWorkspaceWelcome.html" aria-current="page" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm bg-surface-container-highest text-on-surface border border-outline transition-colors duration-state-change">
+            <i data-lucide="sparkles" class="w-4 h-4 text-primary shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">AI Workspace</span>
+          </a>
+          <a href="../projects/Projects.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="folders" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Projects</span>
+          </a>
+          <a href="../terminal/Terminal.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="terminal" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Terminal</span>
+          </a>
+          <a href="../browser-preview/BrowserPreview.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="globe" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Browser Preview</span>
+          </a>
+          <a href="../ai-workspace-active/AIWorkspaceActive.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="history" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Task History</span>
+          </a>
+          <a href="../integrations/Integrations.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="plug" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Integrations</span>
+          </a>
+          <a href="../settings/Settings.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+
+        <!-- Recent Projects -->
+        <div class="sidebar-hide flex flex-col gap-1 pt-gutter-sm border-t border-outline-variant">
+          <span data-design-text-token="label-sm" class="px-gutter-xs pb-gutter-xs font-label text-label-sm text-on-surface-variant">Recent projects</span>
+          <a href="../projects/Projects.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">acme-storefront</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          </a>
+          <a href="../projects/Projects.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">pulse-analytics</span>
+          </a>
+          <a href="../projects/Projects.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">local-rag-api</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Connection Indicator -->
+      <div class="p-gutter-md border-t border-outline">
+        <div class="sidebar-center flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Local agent connected" class="inline-block w-2 h-2 rounded-full bg-success shrink-0"></span>
+          <div class="sidebar-hide flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Local daemon</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Python 3.12 Â· :7420</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Topbar -->
+      <header class="h-14 shrink-0 px-gutter-xl bg-surface-container border-b border-outline flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">acme-storefront</span>
+            <span class="text-on-surface-variant">/</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">~/dev/acme-storefront</span>
+          </div>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm">Agent idle</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm bg-surface-container-high border border-outline text-on-surface font-label text-label-md hover:bg-surface-container-highest transition-colors duration-state-change">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Claude 3.7 Sonnet</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          </button>
+          <a href="../settings/Settings.html" aria-label="Open settings" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <button type="button" id="activity-toggle-btn" aria-label="Toggle activity panel" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+            <i data-lucide="panel-right-close" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body + Right Activity Panel -->
+      <div class="flex-1 flex min-w-0">
+        <!-- Main Welcome Area -->
+        <main class="flex-1 min-w-0 px-gutter-xl py-section flex flex-col items-center justify-center">
+          <div class="w-full max-w-3xl flex flex-col gap-gutter-xl">
+            <!-- Hero Heading -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h1 data-design-text-token="display-md" class="font-display text-display-md text-on-surface text-balance">What are we building today?</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Your personal AI development environment.</p>
+            </div>
+
+            <div id="devpilot-chat" class="flex flex-col gap-4 mb-6" aria-live="polite"></div>
+<!-- Multiline Prompt Composer -->
+            <div class="rounded-lg bg-surface-container border border-outline focus-within:border-primary transition-colors duration-state-change p-gutter-lg flex flex-col gap-gutter-md">
+              <textarea id="devpilot-prompt" rows="4" placeholder="Describe a feature, paste a stack trace, or ask DevPilot to inspect ~/dev/acme-storefront..." class="w-full resize-none bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"></textarea>
+              <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-center gap-gutter-sm">
+                  <button type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change font-label text-label-md">
+                    <i data-lucide="paperclip" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span data-design-text-token="label-md">Attach file</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change font-label text-label-md">
+                    <i data-lucide="folder-open" class="w-3.5 h-3.5 text-secondary" aria-hidden="true"></i>
+                    <span data-design-text-token="label-md">acme-storefront</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">âŒ˜ + Enter</span>
+                  <button type="button" id="devpilot-run-task" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90">
+                    <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-lg">Run task</span>
+                  </button>
+                  <button type="button" id="devpilot-propose-code"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded border border-primary text-primary font-label text-sm hover:bg-primary/10 transition-colors">
+                    <i data-lucide="code" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Generate Code Proposal</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Task Suggestion Cards -->
+            <section aria-label="Task suggestions" class="flex flex-col gap-gutter-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Quick starts</span>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+                <a href="../ai-workspace-active/AIWorkspaceActive.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-primary hover:bg-surface-container-high">
+                  <header class="flex items-center gap-gutter-sm">
+                    <i data-lucide="globe" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Build a website</h3>
+                  </header>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Scaffold routes, components, and responsive styling.</p>
+                </a>
+
+                <a href="../ai-workspace-active/AIWorkspaceActive.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-secondary hover:bg-surface-container-high">
+                  <header class="flex items-center gap-gutter-sm">
+                    <i data-lucide="database" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Connect a backend</h3>
+                  </header>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Wire FastAPI endpoints, schemas, and auth.</p>
+                </a>
+
+                <a href="../ai-workspace-active/AIWorkspaceActive.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-primary hover:bg-surface-container-high">
+                  <header class="flex items-center gap-gutter-sm">
+                    <i data-lucide="bug" class="w-4 h-4 text-error" aria-hidden="true"></i>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Fix an error</h3>
+                  </header>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Diagnose tracebacks, failing tests, and build breaks.</p>
+                </a>
+
+                <a href="../ai-workspace-active/AIWorkspaceActive.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-primary hover:bg-surface-container-high">
+                  <header class="flex items-center gap-gutter-sm">
+                    <i data-lucide="wand-2" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Improve UI design</h3>
+                  </header>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Refine layout hierarchy, spacing, and accessibility.</p>
+                </a>
+
+                <a href="../ai-workspace-active/AIWorkspaceActive.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-secondary hover:bg-surface-container-high">
+                  <header class="flex items-center gap-gutter-sm">
+                    <i data-lucide="file-search" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Review my project</h3>
+                  </header>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Audit dependencies, security, and dead code.</p>
+                </a>
+
+                <a href="../terminal/Terminal.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-primary hover:bg-surface-container-high">
+                  <header class="flex items-center gap-gutter-sm">
+                    <i data-lucide="play" class="w-4 h-4 text-success" aria-hidden="true"></i>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Run local application</h3>
+                  </header>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Start dev servers and open live browser preview.</p>
+                </a>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- Right Developer Activity Panel -->
+        <aside id="activity-panel" class="w-80 shrink-0 bg-surface-container border-l border-outline p-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Activity monitor</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Standby</span>
+          </div>
+
+          <!-- Visual Task Pipeline -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Task pipeline</span>
+            <ol class="flex flex-col gap-1.5">
+              <li class="flex items-center justify-between px-gutter-md py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Planning</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">â€”</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-md py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Analysing</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">â€”</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-md py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Coding</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">â€”</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-md py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Executing</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">â€”</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-md py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Testing</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">â€”</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-md py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Completed</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">â€”</span>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Environment Telemetry -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Environment</span>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Errors</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">0</span>
+              </div>
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Modified</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">0 files</span>
+              </div>
+            </div>
+            <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Local server</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Stopped</span>
+            </div>
+            <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Browser preview</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Idle</span>
+            </div>
+          </div>
+
+          <!-- Empty Files State -->
+          <div class="p-gutter-lg rounded bg-surface-container-low border border-outline-variant flex flex-col items-center text-center gap-gutter-xs">
+            <i data-lucide="file-code-2" class="w-5 h-5 text-on-surface-variant" aria-hidden="true"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">No active task</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Modified files and terminal streams appear here once a task starts.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const sidebar = document.getElementById('left-sidebar');
+      const sidebarBtn = document.getElementById('sidebar-toggle-btn');
+      const activityPanel = document.getElementById('activity-panel');
+      const activityBtn = document.getElementById('activity-toggle-btn');
+      if (sidebarBtn && sidebar) {
+        sidebarBtn.addEventListener('click', () => sidebar.classList.toggle('sidebar-collapsed'));
+      }
+      if (activityBtn && activityPanel) {
+        activityBtn.addEventListener('click', () => activityPanel.toggleAttribute('hidden'));
+      }
+    });
+  </script>
+
+
+<script src="/static/chat.js"></script>
+<script src="/static/backend-connection.js"></script>
+<script src="/static/proposal.js"></script>
+</body></html>
+
+
+
+
+
+
+

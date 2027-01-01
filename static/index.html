@@ -1,0 +1,422 @@
+﻿<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview â€” DevPilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#101114',
+        'surface-container-low': '#14161B',
+        'surface-container': '#181A20',
+        'surface-container-high': '#1F222A',
+        'surface-container-highest': '#262A34',
+        'on-surface': '#F2F0F4',
+        'on-surface-variant': '#919094',
+        'outline': '#292C34',
+        'outline-variant': '#1F222A',
+        'primary': '#8B7CFF',
+        'on-primary': '#101114',
+        'primary-container': '#241E46',
+        'on-primary-container': '#E4DFFF',
+        'secondary': '#58C7DC',
+        'on-secondary': '#001F25',
+        'secondary-container': '#00363E',
+        'on-secondary-container': '#A2EEFF',
+        'success': '#45DFA4',
+        'on-success': '#002114',
+        'success-container': '#0D261C',
+        'on-success-container': '#BEFFDC',
+        'warning': '#F9BD22',
+        'on-warning': '#261A00',
+        'warning-container': '#29200A',
+        'on-warning-container': '#FFDF9F',
+        'error': '#FF8887',
+        'on-error': '#410006',
+        'error-container': '#2C1418',
+        'on-error-container': '#FFDAD8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-toggle': '200ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .sidebar-collapsed { width: 64px !important; }
+    .sidebar-collapsed .sidebar-hide { display: none !important; }
+    .sidebar-collapsed .sidebar-center { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="left-sidebar" class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-outline flex flex-col justify-between transition-all duration-panel-toggle ease-panel-toggle" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded-sm bg-primary-container border border-primary flex items-center justify-center shrink-0">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 4L7.5 8L3 12" stroke="#8B7CFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M8.5 12H13" stroke="#58C7DC" stroke-width="1.75" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <span data-design-text-token="title-md" class="sidebar-hide font-title text-title-md text-on-surface tracking-tight">DevPilot</span>
+          </div>
+          <button type="button" id="sidebar-toggle-btn" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <a href="../ai-workspace-welcome/AIWorkspaceWelcome.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="sidebar-center w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90">
+          <i data-lucide="plus" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-hide">New task</span>
+        </a>
+
+        <div class="sidebar-hide flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="px-gutter-xs font-label text-label-sm text-on-surface-variant">Workspace</span>
+          <button type="button" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-low border border-outline hover:border-primary transition-colors duration-state-change text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <i data-lucide="folder-git-2" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface truncate">acme-storefront</span>
+            </div>
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-on-surface-variant shrink-0" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="sidebar-hide px-gutter-xs pb-gutter-xs font-label text-label-sm text-on-surface-variant">Navigation</span>
+          <a href="../overview/Overview.html" aria-current="page" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm bg-surface-container-highest text-on-surface border border-outline transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-primary shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Overview</span>
+          </a>
+          <a href="../ai-workspace-welcome/AIWorkspaceWelcome.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">AI Workspace</span>
+          </a>
+          <a href="../projects/Projects.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="folders" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Projects</span>
+          </a>
+          <a href="../terminal/Terminal.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="terminal" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Terminal</span>
+          </a>
+          <a href="../browser-preview/BrowserPreview.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="globe" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Browser Preview</span>
+          </a>
+          <a href="../ai-workspace-active/AIWorkspaceActive.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="history" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Task History</span>
+          </a>
+          <a href="../integrations/Integrations.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="plug" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Integrations</span>
+          </a>
+          <a href="../settings/Settings.html" class="sidebar-center flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="sidebar-hide font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-hide flex flex-col gap-1 pt-gutter-sm border-t border-outline-variant">
+          <span data-design-text-token="label-sm" class="px-gutter-xs pb-gutter-xs font-label text-label-sm text-on-surface-variant">Recent projects</span>
+          <a href="../projects/Projects.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">acme-storefront</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+          </a>
+          <a href="../projects/Projects.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">pulse-analytics</span>
+          </a>
+          <a href="../projects/Projects.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">local-rag-api</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline">
+        <div class="sidebar-center flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Local agent connected" class="inline-block w-2 h-2 rounded-full bg-success shrink-0"></span>
+          <div class="sidebar-hide flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Local daemon</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Python 3.12 Â· :7420</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <header class="h-14 shrink-0 px-gutter-xl bg-surface-container border-b border-outline flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">acme-storefront</span>
+            <span class="text-on-surface-variant">/</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">~/dev/acme-storefront</span>
+          </div>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm">2 servers active</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm bg-surface-container-high border border-outline text-on-surface font-label text-label-md hover:bg-surface-container-highest transition-colors duration-state-change">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Claude 3.7 Sonnet</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          </button>
+          <a href="../settings/Settings.html" aria-label="Open settings" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline hover:text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 px-gutter-xl py-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-section">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Workspace overview</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Local environment telemetry, active dev servers, and recent autonomous tasks.</p>
+          </div>
+          <a href="../ai-workspace-welcome/AIWorkspaceWelcome.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Open AI Workspace</span>
+          </a>
+        </div>
+
+        <!-- Project Statistics -->
+        <section aria-label="Project statistics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tasks completed</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-success" aria-hidden="true"></i>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">18</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Files modified</span>
+              <i data-lucide="file-diff" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">47</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Test pass rate</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">96.4%</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active servers</span>
+              <i data-lucide="server" class="w-4 h-4 text-success" aria-hidden="true"></i>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">2</span>
+          </article>
+        </section>
+
+        <!-- Active Servers & Quick Project Launch -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+          <!-- Active Servers -->
+          <section class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Active local servers</h2>
+              <a href="../terminal/Terminal.html" class="font-label text-label-md text-secondary hover:underline">View logs</a>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">FastAPI Backend</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">uvicorn main:app --reload</span>
+                  </div>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums shrink-0">:8000</span>
+              </div>
+
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Vite Frontend</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">npm run dev -- --port 5173</span>
+                  </div>
+                </div>
+                <a href="../browser-preview/BrowserPreview.html" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary hover:underline tabular-nums shrink-0">:5173</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Project Launch -->
+          <section class="h-full p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Quick project launch</h2>
+              <a href="../projects/Projects.html" class="font-label text-label-md text-secondary hover:underline">All projects</a>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">acme-storefront</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">~/dev/acme-storefront</span>
+                </div>
+                <a href="../ai-workspace-active/AIWorkspaceActive.html" class="px-gutter-md py-1.5 rounded-sm bg-surface-container-high border border-outline font-label text-label-md text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">Resume</a>
+              </div>
+
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">pulse-analytics</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">~/dev/pulse-analytics</span>
+                </div>
+                <a href="../ai-workspace-welcome/AIWorkspaceWelcome.html" class="px-gutter-md py-1.5 rounded-sm bg-surface-container-high border border-outline font-label text-label-md text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">Open</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Recent Tasks & Activity -->
+        <section class="p-gutter-lg rounded bg-surface-container border border-outline flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent tasks</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Last 24 hours</span>
+          </div>
+          <div class="divide-y divide-outline-variant">
+            <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shrink-0">Coding</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Add Stripe checkout session validation &amp; run Alembic migration</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">2m ago</span>
+            </div>
+            <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Completed</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Refactor React product grid pagination to cursor-based queries</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">1h ago</span>
+            </div>
+            <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Completed</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Fix CORS preflight headers on FastAPI /api/v1/* routes</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">4h ago</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const sidebar = document.getElementById('left-sidebar');
+      const sidebarBtn = document.getElementById('sidebar-toggle-btn');
+      if (sidebarBtn && sidebar) {
+        sidebarBtn.addEventListener('click', () => sidebar.classList.toggle('sidebar-collapsed'));
+      }
+    });
+  </script>
+
+
+<!-- DevPilot Navigation -->
+<script>
+(function () {
+    const routes = {
+        "overview": "/",
+        "ai workspace": "/static/pages/ai_workspace_welcome.html",
+        "new task": "/static/pages/ai_workspace_welcome.html",
+        "active task": "/static/pages/ai_workspace_active_task.html",
+        "projects": "/static/pages/projects.html",
+        "terminal": "/static/pages/terminal.html",
+        "browser preview": "/static/pages/browser_preview.html",
+        "integrations": "/static/pages/integrations.html",
+        "settings": "/static/pages/settings.html"
+    };
+
+    document.addEventListener("click", function (event) {
+        const element = event.target.closest("a, button");
+        if (!element) return;
+
+        const label = (element.innerText || element.getAttribute("aria-label") || "")
+            .trim().toLowerCase().replace(/\s+/g, " ");
+
+        if (routes[label]) {
+            event.preventDefault();
+            window.location.href = routes[label];
+        }
+    });
+})();
+</script>
+<script src="/static/backend-connection.js"></script></body></html>
+

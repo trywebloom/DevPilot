@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+workspace/
+backups/
+.env.*
+!.env.example
+*.py[cod]
+firebase-adminsdk*.json
+*.pem
+*.key
+app_before_*.py
+static_backup_*/
